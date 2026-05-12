@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Strike - Bowling Word Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 1200px;
+            background: linear-gradient(to bottom, #87ceeb 0%, #98d8e8 50%, #90ee90 100%);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 8px solid #333;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(to right, #87ceeb 0%, #fff 50%, #87ceeb 100%);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .title {
+            font-size: 42px;
+            font-weight: bold;
+            color: #1a5490;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            margin-bottom: 15px;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .team-score {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .team-score.team1 {
+            border: 3px solid #4169e1;
+        }
+
+        .team-score.team2 {
+            border: 3px solid #dc143c;
+        }
+
+        .team-icon {
+            font-size: 32px;
+        }
+
+        .team-name {
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .team1 .team-name {
+            color: #4169e1;
+        }
+
+        .team2 .team-name {
+            color: #dc143c;
+        }
+
+        .score-display {
+            background: #ffd700;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 28px;
+            font-weight: bold;
+            min-width: 60px;
+            text-align: center;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .current-turn {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #1a5490;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .left-section {
+            flex: 1;
+            min-width: 300px;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: inset 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .bowling-lanes {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            gap: 20px;
+            height: 350px;
+            perspective: 1000px;
+        }
+
+        .bowling-lane {
+            flex: 1;
+            background: linear-gradient(to bottom, #8b6914 0%, #654321 100%);
+            border: 3px solid #4a3728;
+            border-radius: 10px;
+            padding: 15px;
+            position: relative;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .pins-container {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: grid;
+            grid-template-columns: repeat(3, 20px);
+            gap: 8px;
+        }
+
+        .pin {
+            width: 20px;
+            height: 35px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .pin.knocked {
+            transform: translateY(50px) rotateZ(90deg);
+            opacity: 0.5;
+        }
+
+        .ball {
+            width: 25px;
+            height: 25px;
+            background: radial-gradient(circle at 30% 30%, #4db8ff, #0066cc);
+            border-radius: 50%;
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset -2px -2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .ball.rolling {
+            animation: rollBall 0.8s ease-out;
+        }
+
+        @keyframes rollBall {
+            0% {
+                bottom: 20px;
+            }
+            100% {
+                bottom: 280px;
+            }
+        }
+
+        .right-section {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .word-zone {
+            background: linear-gradient(to bottom, #fffacd 0%, #f0e68c 100%);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2), inset 0 2px 5px rgba(255, 255, 255, 0.5);
+            border: 4px solid #d4af37;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .zone-label {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0066cc;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+            margin-bottom: 15px;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .word-display {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-size: 36px;
+            font-weight: bold;
+            letter-spacing: 8px;
+            min-height: 50px;
+            align-items: center;
+        }
+
+        .word-letter {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 3px solid #0066cc;
+            border-radius: 10px;
+            color: #0066cc;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .word-letter.revealed {
+            background: #ffd700;
+            border-color: #ff6b6b;
+            color: #ff6b6b;
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .letter-pool {
+            background: linear-gradient(to bottom, #ffa500 0%, #ff8c00 100%);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2), inset 0 2px 5px rgba(255, 255, 255, 0.3);
+            border: 4px solid #d4af37;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .letters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(50px, 1fr));
+            gap: 12px;
+        }
+
+        .letter-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid white;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            text-transform: lowercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .letter-btn:hover:not(:disabled) {
+            transform: scale(1.15);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .letter-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: scale(0.9);
+        }
+
+        .letter-btn.correct {
+            background: #ff6b6b;
+        }
+
+        .letter-btn.incorrect {
+            background: #a0a0a0;
+        }
+
+        .letter-btn.active {
+            background: #4169e1;
+        }
+
+        .letter-btn.active-2 {
+            background: #dc143c;
+        }
+
+        .letter-btn.correct {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .letter-btn:nth-child(1) { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .letter-btn:nth-child(2) { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .letter-btn:nth-child(3) { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .letter-btn:nth-child(4) { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .letter-btn:nth-child(5) { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .letter-btn:nth-child(6) { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+        .letter-btn:nth-child(7) { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .letter-btn:nth-child(8) { background: linear-gradient(135deg, #ff9a56 0%, #ff6a88 100%); }
+        .letter-btn:nth-child(9) { background: linear-gradient(135deg, #2e2e78 0%, #662d91 100%); }
+        .letter-btn:nth-child(10) { background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); }
+
+        .game-over {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-over-content {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            border: 5px solid #ff6b6b;
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .congratulations-text {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .winner-info {
+            font-size: 32px;
+            color: #1a5490;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .final-scores {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .restart-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 7px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .word-info {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 15px;
+            }
+
+            .title {
+                font-size: 32px;
+            }
+
+            .content {
+                gap: 15px;
+            }
+
+            .word-display {
+                font-size: 28px;
+                gap: 8px;
+            }
+
+            .word-letter {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .letter-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <div class="title">🎳 CAREER STRIKE! 🎳</div>
+            <div class="scoreboard">
+                <div class="team-score team1">
+                    <span class="team-icon">⭐</span>
+                    <span class="team-name">TEAM 1</span>
+                    <span class="score-display" id="team1Score">0</span>
+                </div>
+                <div style="font-size: 24px; color: #666;">|</div>
+                <div class="team-score team2">
+                    <span class="team-name">TEAM 2</span>
+                    <span class="score-display" id="team2Score">0</span>
+                    <span class="team-icon">⭐</span>
+                </div>
+            </div>
+            <div class="current-turn" id="currentTurn">🔵 Team 1's Turn</div>
+        </div>
+
+        <div class="content">
+            <div class="left-section">
+                <div class="bowling-lanes">
+                    <div class="bowling-lane">
+                        <div class="pins-container" id="pinsTeam1">
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                        </div>
+                        <div class="ball" id="ballTeam1"></div>
+                    </div>
+                    <div class="bowling-lane">
+                        <div class="pins-container" id="pinsTeam2">
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                            <div class="pin"></div>
+                        </div>
+                        <div class="ball" id="ballTeam2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-section">
+                <div class="word-zone">
+                    <div class="zone-label">WORD ZONE</div>
+                    <div class="word-display" id="wordDisplay"></div>
+                    <div class="word-info" id="wordInfo"></div>
+                </div>
+
+                <div class="letter-pool">
+                    <div class="zone-label">LETTER POOL</div>
+                    <div class="letters-grid" id="lettersGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOverModal">
+        <div class="game-over-content">
+            <div class="congratulations-text">🎉 CONGRATULATIONS! 🎉</div>
+            <div class="winner-info" id="winnerInfo"></div>
+            <div class="final-scores" id="finalScores"></div>
+            <button class="restart-btn" onclick="location.reload()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game Configuration
+        const words = ['doctor', 'cook', 'nurse', 'teacher', 'student'];
+        const letterPool = {
+            'doctor': ['d', 'o', 'c', 't', 'r'],
+            'cook': ['c', 'o', 'k'],
+            'nurse': ['n', 'u', 'r', 's', 'e'],
+            'teacher': ['t', 'e', 'a', 'c', 'h', 'r'],
+            'student': ['s', 't', 'u', 'd', 'e', 'n']
+        };
+
+        let gameState = {
+            currentWordIndex: 0,
+            currentWord: '',
+            currentTeam: 1,
+            team1Score: 0,
+            team2Score: 0,
+            revealedLetters: new Set(),
+            shuffledLetters: [],
+            wordHistory: [],
+            pinsKnockedTeam1: 0,
+            pinsKnockedTeam2: 0,
+            gameOver: false
+        };
+
+        // Sound effects using Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(frequency = 400, duration = 100, type = 'sine') {
+            try {
+                const now = audioContext.currentTime;
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                oscillator.frequency.value = frequency;
+                oscillator.type = type;
+
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, now + duration / 1000);
+
+                oscillator.start(now);
+                oscillator.stop(now + duration / 1000);
+            } catch (e) {
+                console.log('Audio not available');
+            }
+        }
+
+        function playCorrectSound() {
+            playSound(800, 150);
+            setTimeout(() => playSound(1000, 150), 150);
+        }
+
+        function playIncorrectSound() {
+            playSound(300, 200, 'square');
+        }
+
+        function playHooray() {
+            playSound(600, 150);
+            setTimeout(() => playSound(800, 150), 150);
+            setTimeout(() => playSound(1000, 150), 300);
+            setTimeout(() => playSound(1200, 200), 450);
+        }
+
+        // Initialize game
+        function initGame() {
+            gameState.currentWord = words[gameState.currentWordIndex];
+            gameState.revealedLetters = new Set();
+            gameState.currentTeam = 1;
+            generateLetterPool();
+            renderGame();
+        }
+
+        function generateLetterPool() {
+            const allLettersInWord = new Set(gameState.currentWord.split(''));
+            const letters = Array.from(allLettersInWord);
+
+            while (letters.length < 10) {
+                const randomLetter = String.fromCharCode(97 + Math.random() * 26);
+                if (!allLettersInWord.has(randomLetter)) {
+                    letters.push(randomLetter);
+                }
+            }
+
+            gameState.shuffledLetters = letters.sort(() => Math.random() - 0.5);
+        }
+
+        function renderGame() {
+            renderWordDisplay();
+            renderLetterPool();
+            updateTurnDisplay();
+        }
+
+        function renderWordDisplay() {
+            const wordDisplay = document.getElementById('wordDisplay');
+            wordDisplay.innerHTML = '';
+
+            for (let letter of gameState.currentWord) {
+                const letterDiv = document.createElement('div');
+                letterDiv.className = 'word-letter';
+                if (gameState.revealedLetters.has(letter)) {
+                    letterDiv.classList.add('revealed');
+                    letterDiv.textContent = letter;
+                } else {
+                    letterDiv.textContent = '_';
+                }
+                wordDisplay.appendChild(letterDiv);
+            }
+
+            updateWordInfo();
+        }
+
+        function updateWordInfo() {
+            const wordInfo = document.getElementById('wordInfo');
+            const lettersRevealed = gameState.revealedLetters.size;
+            const totalLettersNeeded = new Set(gameState.currentWord.split('')).size;
+            wordInfo.textContent = `Letters found: ${lettersRevealed}/${totalLettersNeeded}`;
+        }
+
+        function renderLetterPool() {
+            const lettersGrid = document.getElementById('lettersGrid');
+            lettersGrid.innerHTML = '';
+
+            gameState.shuffledLetters.forEach((letter, index) => {
+                const button = document.createElement('button');
+                button.className = 'letter-btn';
+                button.textContent = letter;
+                button.id = `letter-${letter}-${index}`;
+
+                if (gameState.revealedLetters.has(letter)) {
+                    button.disabled = true;
+                    button.classList.add('correct');
+                }
+
+                button.addEventListener('click', () => selectLetter(letter, button));
+                lettersGrid.appendChild(button);
+            });
+        }
+
+        function selectLetter(letter, button) {
+            if (button.disabled) return;
+
+            const isCorrect = gameState.currentWord.includes(letter);
+
+            if (isCorrect) {
+                playCorrectSound();
+                gameState.revealedLetters.add(letter);
+                button.disabled = true;
+                button.classList.add('correct');
+
+                if (gameState.currentTeam === 1) {
+                    gameState.team1Score++;
+                } else {
+                    gameState.team2Score++;
+                }
+
+                document.getElementById('team1Score').textContent = gameState.team1Score;
+                document.getElementById('team2Score').textContent = gameState.team2Score;
+
+                renderWordDisplay();
+
+                checkWordComplete();
+            } else {
+                playIncorrectSound();
+                button.disabled = true;
+                button.classList.add('incorrect');
+                switchTeam();
+            }
+        }
+
+        function checkWordComplete() {
+            const totalLettersNeeded = new Set(gameState.currentWord.split('')).size;
+            if (gameState.revealedLetters.size === totalLettersNeeded) {
+                rollBall();
+            }
+        }
+
+        function switchTeam() {
+            gameState.currentTeam = gameState.currentTeam === 1 ? 2 : 1;
+            updateTurnDisplay();
+        }
+
+        function updateTurnDisplay() {
+            const currentTurn = document.getElementById('currentTurn');
+            const icon = gameState.currentTeam === 1 ? '🔵' : '🔴';
+            const teamName = gameState.currentTeam === 1 ? "Team 1" : "Team 2";
+            currentTurn.textContent = `${icon} ${teamName}'s Turn`;
+        }
+
+        function rollBall() {
+            setTimeout(() => {
+                const ballId = gameState.currentTeam === 1 ? 'ballTeam1' : 'ballTeam2';
+                const pinsId = gameState.currentTeam === 1 ? 'pinsTeam1' : 'pinsTeam2';
+
+                const ball = document.getElementById(ballId);
+                const pinsContainer = document.getElementById(pinsId);
+                const pins = pinsContainer.querySelectorAll('.pin');
+
+                ball.classList.add('rolling');
+
+                setTimeout(() => {
+                    ball.classList.remove('rolling');
+
+                    const knockedCount = Math.floor(Math.random() * pins.length) + 1;
+                    for (let i = 0; i < knockedCount; i++) {
+                        if (!pins[i].classList.contains('knocked')) {
+                            pins[i].classList.add('knocked');
+                            if (gameState.currentTeam === 1) {
+                                gameState.pinsKnockedTeam1++;
+                            } else {
+                                gameState.pinsKnockedTeam2++;
+                            }
+                        }
+                    }
+
+                    nextWord();
+                }, 1000);
+            }, 500);
+        }
+
+        function nextWord() {
+            gameState.currentWordIndex++;
+
+            if (gameState.currentWordIndex >= words.length) {
+                endGame();
+            } else {
+                initGame();
+            }
+        }
+
+        function endGame() {
+            gameState.gameOver = true;
+            playHooray();
+
+            const modal = document.getElementById('gameOverModal');
+            const winnerInfo = document.getElementById('winnerInfo');
+            const finalScores = document.getElementById('finalScores');
+
+            const winner = gameState.team1Score > gameState.team2Score ? 'TEAM 1' : gameState.team2Score > gameState.team1Score ? 'TEAM 2' : 'IT\'S A TIE!';
+            const winnerEmoji = gameState.team1Score > gameState.team2Score ? '⭐' : gameState.team2Score > gameState.team1Score ? '⭐' : '🤝';
+
+            winnerInfo.textContent = `${winnerEmoji} ${winner} WINS! ${winnerEmoji}`;
+            finalScores.textContent = `Team 1: ${gameState.team1Score} | Team 2: ${gameState.team2Score}`;
+
+            setTimeout(() => {
+                modal.style.display = 'flex';
+            }, 1500);
+        }
+
+        // Start the game
+        initGame();
+    </script>
+</body>
+</html>
